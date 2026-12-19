@@ -1,0 +1,16 @@
+[Unit]
+Description=ITSM & Internal Helpdesk Node.js Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/itsm-helpdesk
+ExecStart=/usr/bin/node /opt/itsm-helpdesk/server/index.js
+Restart=on-failure
+RestartSec=10
+Environment=NODE_ENV=production
+Environment=PORT=3001
+
+[Install]
+WantedBy=multi-user.target

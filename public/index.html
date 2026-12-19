@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="id" data-type="software">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>ITSM & Helpdesk Internal - Barcode & QR Service Management</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              900: '#082f49',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JsBarcode for Barcode rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <!-- HTML5 QR / Barcode Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Chart.js for Executive Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-3 relative">
+      
+      <!-- Brand & Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('report')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="wrench" class="w-5 h-5"></i>
+        </div>
+        <div class="whitespace-nowrap">
+          <span class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2 whitespace-nowrap">
+            ITSM Helpdesk
+            <span class="text-xs bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full border border-sky-200 whitespace-nowrap">MVP v1.2</span>
+          </span>
+          <p class="text-xs text-slate-500 hidden lg:block">Layanan Terpusat Perangkat & Tiket IT</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Menu -->
+      <nav class="hidden md:flex flex-wrap items-center justify-end gap-2 w-auto">
+        <button id="navReportBtn" onclick="navigate('report')" class="px-3 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 text-sky-600 bg-sky-50">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span class="whitespace-nowrap">Lapor Masalah</span>
+        </button>
+
+        <button id="navTrackBtn" onclick="navigate('track')" class="px-3 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span class="whitespace-nowrap">Lacak Tiket</span>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200 mx-1"></div>
+
+        <!-- Notification Bell Dropdown -->
+        <div class="relative" id="notificationDropdownContainer">
+          <button id="notifBellBtn" onclick="toggleNotificationDropdown()" class="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors" title="Pemberitahuan Sistem">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">0</span>
+          </button>
+
+          <!-- Notification Menu -->
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+            <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="bell" class="w-4 h-4 text-sky-400"></i>
+                <span class="text-sm font-bold">Pemberitahuan</span>
+                <span id="notifDropdownBadge" class="bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">0 Baru</span>
+              </div>
+              <button onclick="markAllNotificationsRead()" class="text-xs text-sky-300 hover:text-white hover:underline transition-all">Tandai sudah dibaca</button>
+            </div>
+            <div id="notifListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+              <div class="p-6 text-center text-slate-400">
+                <i data-lucide="bell-off" class="w-6 h-6 mx-auto mb-2 text-slate-300"></i>
+                <p>Tidak ada notifikasi baru</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- IT Staff Portal Section -->
+        <div id="authSection">
+          <button id="loginBtn" onclick="openLoginModal()" class="px-3 py-2 text-sm font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition-all flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Portal IT</span>
+          </button>
+        </div>
+
+        <div id="userSection" class="hidden flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+          <button type="button" onclick="openTechnicianScanner()" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-all" title="Scan Barcode Alat / Tiket untuk Teknisi">
+            <i data-lucide="scan" class="w-4 h-4"></i>
+            <span class="whitespace-nowrap">Scan Teknisi</span>
+          </button>
+
+          <button id="navDashboardBtn" onclick="navigate('dashboard')" class="px-3 py-2 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span class="whitespace-nowrap">Dashboard IT</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2 pl-2 border-l border-slate-200 max-w-full">
+            <div class="text-right whitespace-normal break-words max-w-[140px] sm:max-w-none">
+              <p id="navUserName" class="text-xs font-bold text-slate-900 leading-tight">Admin IT</p>
+              <span id="navUserRole" class="text-[10px] text-sky-700 bg-sky-100 font-semibold px-1.5 py-0.2 rounded uppercase">Admin</span>
+            </div>
+            <button onclick="handleLogout()" title="Keluar Akun" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </nav>
+
+      <!-- Tombol menu untuk layar sempit -->
+      <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-xl transition-colors" title="Menu Navigasi">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+
+      <div id="mobileNavDropdown" class="hidden md:hidden absolute left-3 right-3 top-[68px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 p-2">
+        <button onclick="mobileNavGo('report')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+          <i data-lucide="qr-code" class="w-4 h-4"></i> Lapor Masalah
+        </button>
+        <button onclick="mobileNavGo('track')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+          <i data-lucide="search" class="w-4 h-4"></i> Lacak Tiket
+        </button>
+        <div class="px-3 py-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pemberitahuan Terbaru</span>
+            <span id="mobileNotifBadge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="mobileNotifPreview" class="mt-2 space-y-1.5 text-xs text-slate-600">
+            <p class="text-slate-400">Belum ada pemberitahuan.</p>
+          </div>
+        </div>
+        <div class="my-1.5 border-t border-slate-100"></div>
+        <button onclick="mobileNavAction('scan')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+          <i data-lucide="scan" class="w-4 h-4"></i> Scan Teknisi
+        </button>
+        <button onclick="mobileNavGo('dashboard')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard IT
+        </button>
+        <div class="my-1.5 border-t border-slate-100"></div>
+        <div class="px-3 py-2">
+          <p id="mobileUserName" class="text-xs font-bold text-slate-900">Belum login</p>
+          <span id="mobileUserRole" class="text-[10px] text-slate-500">Portal IT</span>
+        </div>
+        <button onclick="mobileNavAction('login')" id="mobileLoginBtn" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800">
+          <i data-lucide="lock" class="w-4 h-4"></i> Masuk Portal IT
+        </button>
+        <button onclick="mobileNavAction('logout')" id="mobileLogoutBtn" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 1: PUBLIC REPORT PORTAL (Scan QR / Open Helpdesk)                 -->
+    <!-- ======================================================================= -->
+    <section id="viewReport" class="space-y-6">
+      
+      <!-- Banner Introduction -->
+      <div data-enter class="hero-card rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold tracking-wide uppercase mb-3 text-sky-200 border border-white/15">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Form Pelaporan Cepat (Tanpa Login)
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Ada Kendala pada Perangkat IT Anda?</h1>
+          <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
+            Pindai kode QR atau Barcode yang tertempel pada perangkat untuk mengisi formulir secara otomatis, atau pilih perangkat dari daftar di bawah.
+          </p>
+          
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="openCameraScanner('report')" class="inline-flex items-center gap-2 bg-white text-sky-900 font-bold px-4 py-2.5 rounded-xl shadow-md hover:bg-sky-50 transition-all text-sm">
+              <i data-lucide="camera" class="w-4 h-4 text-sky-600"></i>
+              Scan Barcode / QR dengan Kamera HP
+            </button>
+            <button onclick="navigate('track')" class="inline-flex items-center gap-2 bg-sky-900/60 border border-white/20 text-white font-medium px-4 py-2.5 rounded-xl hover:bg-sky-900 transition-all text-sm">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              Cek Status Tiket yang Sudah Ada
+            </button>
+          </div>
+        </div>
+        
+        <div class="absolute -right-8 -bottom-10 opacity-15 hidden md:block">
+          <i data-lucide="qr-code" class="w-72 h-72 text-white"></i>
+        </div>
+      </div>
+
+      <!-- Reporting Form Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        
+        <div class="border-b border-slate-200 pb-4 mb-6">
+          <h2 class="text-xl font-bold text-slate-900">Form Lapor Kerusakan IT</h2>
+          <p class="text-xs text-slate-500">Laporan Anda akan langsung masuk ke antrean teknisi kami.</p>
+        </div>
+
+        <form id="reportIssueForm" onsubmit="handleReportSubmit(event)" class="space-y-6">
+
+          <!-- LANGKAH 1: PILIH UNIT / DEPARTEMEN TERLEBIH DAHULU -->
+          <div class="bg-sky-50/50 rounded-2xl p-5 border border-sky-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5" for="reporterDept">
+                <span class="w-5 h-5 rounded-full bg-sky-600 text-white inline-flex items-center justify-center text-[11px] font-black">1</span>
+                Pilih Departemen / Unit Kerja Anda <span class="text-rose-500">*</span>
+              </label>
+              <span class="text-[11px] text-sky-700 font-medium">Perangkat akan disaring sesuai unit ini</span>
+            </div>
+            <select id="reporterDept" name="department" onchange="onDepartmentSelected(this.value)" required class="w-full text-sm font-semibold text-slate-800 border border-slate-300 rounded-xl px-3.5 py-3 bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none shadow-xs">
+              <option value="">-- Pilih Departemen / Unit Kerja Terlebih Dahulu --</option>
+            </select>
+          </div>
+
+          <!-- LANGKAH 2: PILIH PERANGKAT SESUAI UNIT ATAU SCAN BARCODE -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-white inline-flex items-center justify-center text-[11px] font-black">2</span>
+                Pilih Perangkat Bermasalah di Unit Tersebut
+              </label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openCameraScanner('report')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all">
+                  <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+                  <span>Scan Barcode / QR</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Perangkat Dropdown Selector (Filtered by chosen Unit) -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Daftar Perangkat di Unit Terpilih:</label>
+              <select id="assetSelectDropdown" onchange="onAssetDropdownChange(this.value)" class="w-full text-sm font-medium bg-white border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="">-- Pilih Unit di Langkah 1 untuk Menampilkan Perangkat --</option>
+              </select>
+            </div>
+
+            <!-- Loaded Asset Info Card -->
+            <div id="assetInfoCard" class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="printer" id="assetIcon" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="cardAssetTag" class="text-xs font-mono font-bold bg-sky-600 text-white px-2 py-0.5 rounded">N/A</span>
+                    <h3 id="cardAssetName" class="text-base font-bold text-slate-900">Pilih Unit & Perangkat di Atas</h3>
+                  </div>
+                  <p id="cardAssetLoc" class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+                    Silakan tentukan unit kerja terlebih dahulu.
+                  </p>
+                  <p id="cardAssetSpecs" class="text-xs text-slate-600 mt-0.5 font-mono">
+                    -
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="cardAssetStatus" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  Status: N/A
+                </span>
+                <button type="button" onclick="openCameraScanner('report')" class="p-2 text-slate-500 hover:text-sky-600 bg-slate-50 hover:bg-sky-50 rounded-lg border border-slate-200 transition-colors" title="Pindai Barcode">
+                  <i data-lucide="scan" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hidden input for Asset ID -->
+            <input type="hidden" id="reportAssetId" name="asset_id" value="">
+          </div>
+
+          <!-- LANGKAH 3: IDENTITAS PELAPOR & KENDALA -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+            <div class="flex items-center gap-1.5 border-b border-slate-100 pb-2">
+              <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[11px] font-black">3</span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Detail Pelapor & Kerusakan</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5" for="reporterName">
+                  Nama Lengkap Pelapor <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="reporterName" name="reporter_name" required placeholder="Contoh: Budi Gunawan" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5" for="ticketPriority">
+                  Tingkat Urgensi
+                </label>
+                <select id="ticketPriority" name="priority" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                  <option value="Low">Rendah (Pekerjaan tidak terganggu)</option>
+                  <option value="Medium" selected>Sedang (Terganggu sebagian)</option>
+                  <option value="High">Tinggi (Pekerjaan terhenti)</option>
+                  <option value="Critical">Kritis (Layanan kantor lumpuh)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5" for="issueDescription">
+                Deskripsi Kendala / Kerusakan <span class="text-rose-500">*</span>
+              </label>
+              <textarea id="issueDescription" name="issue_description" rows="3" required placeholder="Jelaskan kendala yang dialami secara rinci (misal: Roller printer macet saat menarik kertas, lampu indikator merah berkedip)..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- 4. Photo Attachment -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Lampiran Foto Kerusakan (Opsional)
+            </label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:bg-slate-50 transition-colors">
+              <input type="file" id="ticketPhoto" name="photo" accept="image/*" class="hidden" onchange="handlePhotoSelect(this)">
+              <label for="ticketPhoto" class="cursor-pointer flex flex-col items-center">
+                <i data-lucide="image-plus" class="w-8 h-8 text-slate-400 mb-1"></i>
+                <span class="text-sm font-semibold text-sky-600 hover:underline">Pilih file foto atau jepret langsung dari kamera HP</span>
+                <span class="text-xs text-slate-400 mt-0.5">Format JPG, PNG, GIF (Maks. 5MB)</span>
+              </label>
+              <div id="photoPreviewContainer" class="hidden mt-3">
+                <img id="photoPreview" src="" alt="Preview Lampiran" class="max-h-48 mx-auto rounded-lg shadow-sm border border-slate-200">
+                <button type="button" onclick="clearPhotoAttachment()" class="text-xs text-rose-600 hover:underline mt-1">Hapus Foto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2">
+            <button type="submit" id="btnSubmitReport" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-base">
+              <i data-lucide="send" class="w-5 h-5"></i>
+              <span>Kirim Laporan & Buat Nomor Tiket Resi</span>
+            </button>
+            <p class="text-center text-xs text-slate-400 mt-2">
+              Setelah dikirim, Anda akan mendapatkan Nomor Tiket Unik untuk memantau proses perbaikan.
+            </p>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 2: GUEST TICKET TRACKING (Lacak Status Tiket)                     -->
+    <!-- ======================================================================= -->
+    <section id="viewTrack" class="hidden space-y-6">
+      
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="max-w-2xl mx-auto text-center mb-6">
+          <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="search-check" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900">Pelacakan Status Tiket IT</h2>
+          <p class="text-sm text-slate-500 mt-1">Masukkan Nomor Tiket unik yang Anda peroleh saat membuat laporan kendala.</p>
+
+          <div class="mt-5 flex gap-2">
+            <input type="text" id="trackInput" placeholder="Contoh: T-IT-261021-001" class="flex-1 text-sm uppercase tracking-wider font-mono font-bold border border-slate-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <button onclick="handleTrackSearch()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2 shadow-sm">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>Lacak</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tracking Result Card -->
+        <div id="trackingResult" class="hidden max-w-3xl mx-auto border-t border-slate-200 pt-6 mt-6 space-y-6">
+          
+          <!-- Ticket Header Banner -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nomor Tiket IT</span>
+              <h3 id="trackTicketNumber" class="text-2xl font-black font-mono text-sky-700">T-IT-261021-001</h3>
+              <p id="trackCreatedDate" class="text-xs text-slate-500 mt-0.5">Dibuat pada: 21 Okt 2026, 08:30 WIB</p>
+            </div>
+            <div>
+              <span id="trackStatusBadge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                In Progress
+              </span>
+            </div>
+          </div>
+
+          <!-- Stepper Process Visualizer -->
+          <div class="bg-white rounded-xl p-6 border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-6">Status Perjalanan Perbaikan</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center relative">
+              
+              <!-- Step 1: Open -->
+              <div class="flex flex-col items-center">
+                <div id="stepDotOpen" class="w-10 h-10 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-md z-10">
+                  <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xs font-bold mt-2 text-slate-800">1. Diterima</span>
+                <span class="text-[10px] text-slate-400">Open</span>
+              </div>
+
+              <!-- Step 2: In Progress -->
+              <div class="flex flex-col items-center">
+                <div id="stepDotProgress" class="w-10 h-10 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center z-10">
+                  <i data-lucide="wrench" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xs font-bold mt-2 text-slate-800">2. Ditangani</span>
+                <span class="text-[10px] text-slate-400">In Progress</span>
+              </div>
+
+              <!-- Step 3: Resolved -->
+              <div class="flex flex-col items-center">
+                <div id="stepDotResolved" class="w-10 h-10 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center z-10">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xs font-bold mt-2 text-slate-800">3. Selesai</span>
+                <span class="text-[10px] text-slate-400">Resolved</span>
+              </div>
+
+              <!-- Step 4: Closed -->
+              <div class="flex flex-col items-center">
+                <div id="stepDotClosed" class="w-10 h-10 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center z-10">
+                  <i data-lucide="archive" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xs font-bold mt-2 text-slate-800">4. Ditutup</span>
+                <span class="text-[10px] text-slate-400">Closed</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Detail Info Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Asset & Issue Details -->
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-3">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4 text-sky-600"></i> Detail Perangkat & Pelapor
+              </h4>
+              <div class="text-sm space-y-1.5">
+                <div><span class="text-slate-500">Perangkat:</span> <span id="trackAssetName" class="font-bold text-slate-800">Printer Epson L3110 (AST-092)</span></div>
+                <div><span class="text-slate-500">Lokasi:</span> <span id="trackAssetLoc" class="font-medium text-slate-700">Ruang Keuangan Lt. 2</span></div>
+                <div><span class="text-slate-500">Pelapor:</span> <span id="trackReporter" class="font-medium text-slate-700">Agus Prasetyo (Finance)</span></div>
+                <div><span class="text-slate-500">Urgensi:</span> <span id="trackPriority" class="font-semibold text-rose-600">High</span></div>
+              </div>
+              <div class="pt-2 border-t border-slate-200">
+                <span class="text-xs text-slate-500 font-semibold block mb-1">Deskripsi Kerusakan:</span>
+                <p id="trackIssueDesc" class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 italic">
+                  Roller macet...
+                </p>
+              </div>
+            </div>
+
+            <!-- Technician Live Updates & Notes -->
+            <div class="bg-sky-50/50 rounded-xl p-5 border border-sky-200 space-y-3">
+              <h4 class="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="message-square" class="w-4 h-4 text-sky-600"></i> Catatan Penanganan Teknisi
+              </h4>
+              
+              <div id="technicianNoteBox" class="bg-white p-4 rounded-xl border border-sky-100 shadow-xs">
+                <p id="trackTechNotes" class="text-sm text-slate-700 leading-relaxed">
+                  Belum ada catatan teknis penanganan terbaru.
+                </p>
+                <div class="mt-2 text-xs text-slate-400 flex items-center gap-2">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                  <span>Ditangani oleh: <strong id="trackAssignedTo" class="text-slate-700">Tim IT Helpdesk</strong></span>
+                </div>
+              </div>
+
+              <!-- Attached Photo if any -->
+              <div id="trackPhotoBox" class="hidden">
+                <span class="text-xs text-slate-500 font-semibold block mb-1">Foto Kerusakan Terlampir:</span>
+                <img id="trackPhotoImg" src="" alt="Foto Kerusakan" class="max-h-40 rounded-lg border border-slate-200 shadow-xs">
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Activity Logs Timeline -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Riwayat Aktivitas</h4>
+            <div id="trackLogsContainer" class="space-y-3">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 3: IT INTERNAL DASHBOARD (Admin & Teknisi)                        -->
+    <!-- ======================================================================= -->
+    <section id="viewDashboard" class="hidden space-y-6">
+      
+      <!-- Sub-Navigation Bar for Staff -->
+      <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 w-full">
+          
+          <button onclick="switchTab('tickets')" id="tabBtnTickets" class="tab-btn active px-2 py-2 sm:px-3 text-sm font-semibold rounded-xl bg-sky-600 text-white flex items-center gap-2 shadow-xs transition-all">
+            <i data-lucide="inbox" class="w-4 h-4"></i>
+            <span>Antrean Tiket</span>
+            <span id="badgeTicketCount" class="bg-white text-sky-800 text-xs px-2 py-0.2 rounded-full font-bold">0</span>
+          </button>
+
+          <button onclick="switchTab('assets')" id="tabBtnAssets" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Master Aset</span>
+            <span id="badgeAssetCount" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.2 rounded-full font-bold">0</span>
+          </button>
+
+          <button onclick="switchTab('scan')" id="tabBtnScan" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="scan" class="w-4 h-4"></i>
+            <span>Scan for History</span>
+          </button>
+
+          <button onclick="switchTab('maintenance')" id="tabBtnMaintenance" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            <span>Preventive Maintenance</span>
+            <span id="badgeMaintenanceAlert" class="hidden bg-rose-500 text-white text-xs px-1.5 py-0.2 rounded-full font-bold">!</span>
+          </button>
+
+          <button onclick="switchTab('disposal')" id="tabBtnDisposal" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Barang Rusak / Afkir</span>
+            <span id="badgeDisposalCount" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.2 rounded-full font-bold">0</span>
+          </button>
+
+          <button onclick="switchTab('loan')" id="tabBtnLoan" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="handshake" class="w-4 h-4"></i>
+            <span>Peminjaman</span>
+            <span id="badgeLoanCount" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.2 rounded-full font-bold">0</span>
+          </button>
+
+          <button onclick="switchTab('spare')" id="tabBtnSpare" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="package" class="w-4 h-4"></i>
+            <span>Spare Part</span>
+            <span id="badgeSpareLow" class="hidden bg-rose-500 text-white text-xs px-1.5 py-0.2 rounded-full font-bold">!</span>
+          </button>
+
+          <button onclick="switchTab('analytics')" id="tabBtnAnalytics" class="tab-btn px-2 py-2 sm:px-3 text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Eksekutif & KPI</span>
+          </button>
+
+        </div>
+
+        <div class="flex items-center gap-1 justify-end px-1 shrink-0 ml-auto" id="quickActionsContainer">
+          <div class="relative">
+            <button onclick="toggleQuickActions()" title="Aksi Cepat" class="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-xl transition-colors shrink-0">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </button>
+            <div id="quickActionsDropdown" class="hidden absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 z-40 p-2 text-left">
+              <p class="text-[10px] font-bold text-slate-400 uppercase px-2 pb-1.5">Aksi Cepat</p>
+              <button onclick="quickAction('report')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+                <i data-lucide="qr-code" class="w-4 h-4"></i> Lapor Masalah Baru
+              </button>
+              <button onclick="quickAction('track')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+                <i data-lucide="search" class="w-4 h-4"></i> Lacak Tiket
+              </button>
+              <button onclick="quickAction('scan')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                <i data-lucide="scan" class="w-4 h-4"></i> Scan Barcode Teknisi
+              </button>
+              <button onclick="quickAction('loan')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">
+                <i data-lucide="handshake" class="w-4 h-4"></i> Catat Peminjaman
+              </button>
+              <button onclick="quickAction('restock')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Restock Spare Part
+              </button>
+            </div>
+          </div>
+          <button onclick="refreshDashboardData()" title="Segarkan Data" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Overview Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Tiket Menunggu (Open)</p>
+            <h3 id="statOpenTickets" class="text-2xl font-black text-rose-600 mt-1">0</h3>
+            <span class="text-[11px] text-slate-400">Perlu tindakan tim</span>
+          </div>
+          <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="alert-circle" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Sedang Ditangani</p>
+            <h3 id="statProgressTickets" class="text-2xl font-black text-amber-600 mt-1">0</h3>
+            <span class="text-[11px] text-slate-400">Dalam proses teknisi</span>
+          </div>
+          <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="wrench" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Total Aset Aktif</p>
+            <h3 id="statActiveAssets" class="text-2xl font-black text-emerald-600 mt-1">0</h3>
+            <span class="text-[11px] text-slate-400">Siap & beroperasi</span>
+          </div>
+          <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="check-circle" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Jadwal Maintenance</p>
+            <h3 id="statDueMaintenance" class="text-2xl font-black text-indigo-600 mt-1">0</h3>
+            <span class="text-[11px] text-slate-400">Jatuh tempo hari ini</span>
+          </div>
+          <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 1 CONTENT: TICKETS QUEUE -->
+      <div id="tabContentTickets" class="space-y-4">
+        
+        <!-- Filter & Search Toolbar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase mr-1">Status:</span>
+            <button onclick="filterTicketsByStatus('All')" class="filter-status-btn active px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white flex items-center gap-1.5">Semua <span id="ticketCountAll" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20">0</span></button>
+            <button onclick="filterTicketsByStatus('Open')" class="filter-status-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">Open <span id="ticketCountOpen" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white">0</span></button>
+            <button onclick="filterTicketsByStatus('In Progress')" class="filter-status-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">In Progress <span id="ticketCountProgress" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white">0</span></button>
+            <button onclick="filterTicketsByStatus('Resolved')" class="filter-status-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">Resolved <span id="ticketCountResolved" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white">0</span></button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openTechnicianScanner()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all shrink-0">
+              <i data-lucide="scan" class="w-4 h-4"></i>
+              <span>Scan Tangani Tiket</span>
+            </button>
+            <div class="relative w-full sm:w-60">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="ticketSearchInput" onkeyup="handleTicketSearch(event)" placeholder="Cari tiket, nama, masalah..." class="w-full text-xs pl-9 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+            <a href="/api/reports/tickets/export-csv" target="_blank" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0" title="Ekspor Rekap Tiket ke CSV / Excel">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Export CSV</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tickets Table Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">No. Tiket</th>
+                  <th class="py-3.5 px-4">Perangkat / Aset</th>
+                  <th class="py-3.5 px-4">Pelapor & Dept</th>
+                  <th class="py-3.5 px-4">Kendala</th>
+                  <th class="py-3.5 px-4">Urgensi</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ticketTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div id="ticketEmptyState" class="hidden p-8 text-center text-slate-400">
+            <i data-lucide="check-circle" class="w-12 h-12 mx-auto text-emerald-400 mb-2"></i>
+            <p class="font-bold text-slate-700">Tidak ada tiket di filter ini</p>
+            <p class="text-xs">Semua pekerjaan telah selesai ditangani.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2 CONTENT: ASSET MANAGEMENT -->
+      <div id="tabContentAssets" class="hidden space-y-4">
+        
+        <!-- Asset Toolbar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="assetSearchInput" onkeyup="handleAssetSearch(event)" placeholder="Cari tag, nama alat, lokasi..." class="w-full text-xs pl-9 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <button onclick="openBundlePrintModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all" title="Cetak Bundel Stiker Barcode & QR untuk Banyak Aset Sekaligus">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Cetak Bundel Barcode</span>
+            </button>
+            <a href="/api/reports/assets/export-csv" target="_blank" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Ekspor Data Aset ke CSV / Excel">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Export CSV</span>
+            </a>
+            <button onclick="openAddAssetModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Tambah Aset Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating / Sticky Batch Action Bar when assets are checked -->
+        <div id="assetBatchActionBar" class="hidden bg-slate-900 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3 border border-slate-700 transition-all">
+          <div class="flex items-center gap-2.5 px-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="assetBatchSelectedCountText" class="text-xs font-bold text-slate-100">0 Aset Terpilih</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="clearAssetSelection()" class="px-3 py-1.5 text-xs text-slate-300 hover:text-white font-medium hover:underline">
+              Batal Pilihan
+            </button>
+            <button onclick="openBundlePrintModal('selected')" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span id="assetBatchPrintBtnText">Cetak Bundel Barcode Terpilih</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Asset Grid / Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-3 w-10 text-center">
+                    <input type="checkbox" id="selectAllAssetsCb" onchange="toggleSelectAllAssets(this.checked)" title="Pilih Semua Aset di Tabel" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer">
+                  </th>
+                  <th class="py-3.5 px-4">Tag / ID</th>
+                  <th class="py-3.5 px-4">Nama Perangkat</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4">Departemen & Lokasi</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi & Label QR</th>
+                </tr>
+              </thead>
+              <tbody id="assetTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Asset Empty State -->
+          <div id="assetEmptyState" class="hidden p-12 text-center text-slate-400">
+            <div class="w-16 h-16 rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="layers" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-bold text-slate-800 text-base">Belum Ada Data Aset</h4>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
+              Database aset saat ini masih kosong. Silakan tambahkan aset perangkat pertama Anda untuk mulai mengelola inventaris dan mencetak label QR.
+            </p>
+            <button onclick="openAddAssetModal()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs inline-flex items-center gap-2 shadow-sm transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Tambah Aset Pertama</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 3 CONTENT: SCAN FOR HISTORY (TEKNISI) -->
+      <div id="tabContentScan" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Scanner Card -->
+          <div class="md:col-span-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                <i data-lucide="scan-line" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Pindai Barcode / QR</h3>
+                <p class="text-xs text-slate-400">Untuk inspeksi lapangan teknisi</p>
+              </div>
+            </div>
+
+            <button onclick="openCameraScanner('history')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Buka Kamera Scanner</span>
+            </button>
+
+            <div class="relative flex py-1 items-center">
+              <div class="flex-grow border-t border-slate-200"></div>
+              <span class="flex-shrink mx-2 text-[10px] uppercase font-bold text-slate-400">atau pilih alat</span>
+              <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <div class="space-y-1.5" id="historyQuickAssetList">
+              <!-- Quick list of assets to click -->
+            </div>
+          </div>
+
+          <!-- History Inspection Display -->
+          <div class="md:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <div id="historyPlaceholder" class="p-12 text-center text-slate-400">
+              <i data-lucide="clipboard-list" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
+              <h4 class="font-bold text-slate-700 text-base">Pindai atau Pilih Aset untuk Melihat Riwayat</h4>
+              <p class="text-xs max-w-sm mx-auto mt-1">Sistem akan menampilkan spesifikasi detail, riwayat perbaikan sebelumnya, catatan teknisi, dan jadwal pemeliharaan alat.</p>
+            </div>
+
+            <div id="historyDetails" class="hidden space-y-6">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 4 CONTENT: PREVENTIVE MAINTENANCE -->
+      <div id="tabContentMaintenance" class="hidden space-y-4">
+        
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Jadwal Pemeliharaan Preventif (Routine Maintenance)</h3>
+            <p class="text-xs text-slate-500">Sistem otomatis men-generate tiket perbaikan saat tanggal jadwal tercapai.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="triggerMaintenanceAutoCheck()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Jalankan Auto-Ticket Sekarang</span>
+            </button>
+            <button onclick="openAddMaintenanceModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Jadwal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Maintenance Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">Nama Tugas Maintenance</th>
+                  <th class="py-3.5 px-4">Perangkat Sasaran</th>
+                  <th class="py-3.5 px-4">Frekuensi</th>
+                  <th class="py-3.5 px-4">Terakhir Dilakukan</th>
+                  <th class="py-3.5 px-4">Jatuh Tempo Berikutnya</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="maintenanceTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 5 CONTENT: BARANG RUSAK / AFKIR & PEMUSNAHAN -->
+      <div id="tabContentDisposal" class="hidden space-y-4">
+        
+        <!-- Header & Action Toolbar -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="trash-2" class="w-5 h-5 text-rose-600"></i>
+              <span>Pengelolaan Barang Rusak / Afkir & Pemusnahan (Scrap)</span>
+            </h3>
+            <p class="text-xs text-slate-500">Pencatatan resmi Berita Acara Pemusnahan (BAP), persetujuan manajemen, dan log audit pemusnahan aset fisik.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <a href="/api/reports/disposals/export-csv" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-slate-300 transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export CSV BAP</span>
+            </a>
+            <button onclick="openProposeDisposalModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Ajukan Pemusnahan Barang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Summary Cards for Disposal -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Menunggu Persetujuan</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statDisposalProposed" class="text-2xl font-black text-amber-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold border border-amber-200">Diajukan</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Siap Dimusnahkan</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statDisposalApproved" class="text-2xl font-black text-sky-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold border border-sky-200">Disetujui</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Selesai Dimusnahkan</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statDisposalExecuted" class="text-2xl font-black text-rose-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200">Scrap</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Berita Acara</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statDisposalTotal" class="text-2xl font-black text-slate-800">0</span>
+              <span class="text-xs text-slate-400">Arsip BAP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <div class="relative w-full max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="filterDisposalSearch" oninput="renderDisposalTable()" placeholder="Cari No. BAP, Tag, Nama Perangkat, PIC..." class="w-full text-xs pl-9 pr-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500">
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500 font-medium">Status BAP:</label>
+            <select id="filterDisposalStatus" onchange="renderDisposalTable()" class="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-rose-500">
+              <option value="all">Semua Status</option>
+              <option value="Diajukan">Diajukan (Menunggu Persetujuan)</option>
+              <option value="Disetujui">Disetujui (Siap Eksekusi)</option>
+              <option value="Dimusnahkan">Dimusnahkan (Selesai/Scrap)</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Disposal Records Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">No. BAP</th>
+                  <th class="py-3.5 px-4">Tag & Perangkat</th>
+                  <th class="py-3.5 px-4">Unit / Dept</th>
+                  <th class="py-3.5 px-4">Kerusakan & Metode</th>
+                  <th class="py-3.5 px-4">Status & Tanggal</th>
+                  <th class="py-3.5 px-4">PIC Pengusul</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="disposalTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- TAB 6 CONTENT: PEMINJAMAN PERANGKAT IT / HANDOVER                      -->
+      <!-- ======================================================================= -->
+      <div id="tabContentLoan" class="hidden space-y-4">
+
+        <!-- Header & Action Toolbar -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="handshake" class="w-5 h-5 text-indigo-600"></i>
+              <span>Peminjaman & Handover Perangkat IT</span>
+            </h3>
+            <p class="text-xs text-slate-500">Peminjaman laptop, proyektor, scanner portable, atau modem darurat untuk rapat, seminar, dan tamu. Tanda tangan digital langsung di layar sentuh HP.</p>
+          </div>
+
+          <button onclick="openLoanModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Catat Peminjaman</span>
+          </button>
+        </div>
+
+        <!-- Metric Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Sedang Dipinjam</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statLoanActive" class="text-2xl font-black text-sky-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold border border-sky-200">Aktif</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Terlambat Kembali</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statLoanOverdue" class="text-2xl font-black text-rose-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200">Overdue</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Sudah Dikembalikan</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statLoanReturned" class="text-2xl font-black text-emerald-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">Selesai</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Transaksi</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statLoanTotal" class="text-2xl font-black text-slate-800">0</span>
+              <span class="text-xs text-slate-400">Arsip peminjaman</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <div class="relative w-full max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="filterLoanSearch" oninput="renderLoanTable()" placeholder="Cari No. Peminjaman, Peminjam, Perangkat, Unit..." class="w-full text-xs pl-9 pr-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500 font-medium">Status:</label>
+            <select id="filterLoanStatus" onchange="renderLoanTable()" class="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Semua Status</option>
+              <option value="Dipinjam">Dipinjam</option>
+              <option value="Terlambat">Terlambat</option>
+              <option value="Dikembalikan">Dikembalikan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loan Records Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">No. Peminjaman</th>
+                  <th class="py-3.5 px-4">Perangkat</th>
+                  <th class="py-3.5 px-4">Peminjam / Unit</th>
+                  <th class="py-3.5 px-4">Keperluan</th>
+                  <th class="py-3.5 px-4">Tgl Pinjam</th>
+                  <th class="py-3.5 px-4">Batas Kembali</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="loanTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- TAB 7 CONTENT: INVENTORY SPARE PART PERBAIKAN                          -->
+      <!-- ======================================================================= -->
+      <div id="tabContentSpare" class="hidden space-y-4">
+
+        <!-- Header & Action Toolbar -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="package" class="w-5 h-5 text-amber-600"></i>
+              <span>Inventaris Spare Part & Stok Perbaikan</span>
+            </h3>
+            <p class="text-xs text-slate-500">Kelola suku cadang perbaikan. Stok otomatis berkurang saat part digunakan pada tiket kerusakan.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="openSpareRestockModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Restock Stok</span>
+            </button>
+            <button onclick="openSparePartModal()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Part</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Jenis Spare Part</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statSpareTypes" class="text-2xl font-black text-slate-800">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">Master</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Stok Tersedia</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statSpareStock" class="text-2xl font-black text-sky-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold border border-sky-200">Unit</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Stok Menipis</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statSpareLow" class="text-2xl font-black text-rose-600">0</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200">Restock</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Pemakaian</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="statSpareUsed" class="text-2xl font-black text-indigo-600">0</span>
+              <span class="text-xs text-slate-400">Unit terpakai</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <div class="relative w-full max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="filterSpareSearch" oninput="renderSparePartTable()" placeholder="Cari kode, nama part, kategori, lokasi..." class="w-full text-xs pl-9 pr-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 font-medium cursor-pointer">
+            <input type="checkbox" id="filterSpareLowOnly" onchange="renderSparePartTable()" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+            <span>Tampilkan yang stoknya menipis saja</span>
+          </label>
+        </div>
+
+        <!-- Spare Part Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">Kode & Part</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4">Stok</th>
+                  <th class="py-3.5 px-4">Min. Stok</th>
+                  <th class="py-3.5 px-4">Lokasi / Supplier</th>
+                  <th class="py-3.5 px-4">Mutasi Terakhir</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sparePartTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- TAB 8 CONTENT: EXECUTIVE ANALYTICS & KPI DASHBOARD                     -->
+      <!-- ======================================================================= -->
+      <div id="tabContentAnalytics" class="hidden space-y-6">
+
+        <!-- Top Header & Filter Toolbar -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-black uppercase tracking-wider">Executive Insight</span>
+              <span class="text-xs text-slate-400">•</span>
+              <span class="text-xs text-slate-500 font-medium">Monitoring Kinerja Layanan IT & Audit SLA</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900 mt-1 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600"></i>
+              <span>Dashboard Analitik & KPI Eksekutif</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Analisis tren gangguan, kepatuhan respon teknisi, efektivitas perbaikan, dan evaluasi penggantian aset lemah.</p>
+          </div>
+
+          <!-- Controls: Timeframe, Dept, Export, Print -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Timeframe Filter -->
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+              <select id="analyticsTimeframeSelect" onchange="loadAnalyticsData()" class="bg-transparent font-semibold text-slate-700 outline-hidden cursor-pointer">
+                <option value="30days" selected>30 Hari Terakhir</option>
+                <option value="7days">7 Hari Terakhir</option>
+                <option value="thisMonth">Bulan Ini</option>
+                <option value="lastMonth">Bulan Lalu</option>
+                <option value="thisYear">Tahun Ini</option>
+                <option value="all">Semua Waktu</option>
+              </select>
+            </div>
+
+            <!-- Department Filter -->
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+              <i data-lucide="building" class="w-3.5 h-3.5 text-slate-400"></i>
+              <select id="analyticsDeptSelect" onchange="loadAnalyticsData()" class="bg-transparent font-medium text-slate-700 outline-hidden cursor-pointer">
+                <option value="all" selected>Semua Unit / Dept</option>
+              </select>
+            </div>
+
+            <!-- Export CSV -->
+            <button type="button" onclick="exportAnalyticsCsv()" title="Unduh data dalam format CSV / Excel" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-1.5 transition-all">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+
+            <!-- Print Executive Report PDF -->
+            <button type="button" onclick="printExecutiveReport()" title="Cetak Format Laporan Resmi untuk Pimpinan" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs flex items-center gap-1.5 transition-all">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Cetak Laporan Eksekutif</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards (4 Primary Executive Metrics) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Card 1: SLA Compliance Rate -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kepatuhan Waktu (SLA)</span>
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline gap-2">
+                <h3 id="kpiSlaRate" class="text-3xl font-black text-slate-900">0%</h3>
+                <span id="kpiSlaBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Target &gt;= 95%</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1"><span id="kpiSlaCount" class="font-bold text-slate-700">0 dari 0</span> tiket selesai dalam batas SLA</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <div id="kpiSlaProgress" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: MTTA (Mean Time to Acknowledge / Response Time) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Rata-Rata Respon (MTTA)</span>
+              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline gap-1.5">
+                <h3 id="kpiAvgResponse" class="text-3xl font-black text-slate-900">0</h3>
+                <span class="text-xs font-bold text-slate-500">Menit</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Kecepatan teknisi tiba / respon pertama sejak tiket dibuat</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-sky-700 font-semibold bg-sky-50 px-2 py-1 rounded-lg mt-2">
+              <i data-lucide="clock" class="w-3 h-3"></i>
+              <span>Standar Ideal: &lt; 15 Menit</span>
+            </div>
+          </div>
+
+          <!-- Card 3: MTTR (Mean Time to Resolution) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Rata-Rata Tuntas (MTTR)</span>
+              <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline gap-1.5">
+                <h3 id="kpiAvgResolution" class="text-3xl font-black text-slate-900">0</h3>
+                <span class="text-xs font-bold text-slate-500">Menit</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Waktu pengerjaan fisik rata-rata: <span id="kpiAvgWork" class="font-bold text-slate-700">0 Menit</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-indigo-700 font-semibold bg-indigo-50 px-2 py-1 rounded-lg mt-2">
+              <i data-lucide="check" class="w-3 h-3"></i>
+              <span>Total Tiket Tuntas: <b id="kpiResolvedTotal" class="ml-1">0</b></span>
+            </div>
+          </div>
+
+          <!-- Card 4: Asset Health & Readiness Index -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kesiapan Aset RS</span>
+              <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline gap-2">
+                <h3 id="kpiAssetReadiness" class="text-3xl font-black text-slate-900">0%</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Operational</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1"><span id="kpiActiveAssetsCount" class="font-bold text-slate-700">0</span> aktif dari <span id="kpiTotalAssetsCount" class="font-bold text-slate-700">0</span> total perangkat</p>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 pt-2 border-t border-slate-100 mt-2">
+              <span>Rusak: <b id="kpiDamagedAssetsCount" class="text-rose-600">0</b></span>
+              <span>Afkir: <b id="kpiScrapAssetsCount" class="text-slate-600">0</b></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Charts Grid (2x2 Layout) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Chart 1: Daily Trend (Line Chart, spans 2 cols) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs lg:col-span-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-sky-600"></i>
+                  <span>Tren Volume Laporan vs Tiket Selesai</span>
+                </h4>
+                <p class="text-[11px] text-slate-400">Aktivitas aduan masuk harian dibandingkan dengan tiket yang terselesaikan.</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span><span class="text-slate-600 text-[11px]">Tiket Masuk</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span><span class="text-slate-600 text-[11px]">Tiket Selesai</span></div>
+              </div>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="chartDailyTrend"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Category Breakdown (Doughnut Chart, 1 col) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-purple-600"></i>
+                <span>Distribusi Kategori Kerusakan</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Jenis perangkat yang paling banyak memicu tiket aduan.</p>
+            </div>
+            <div class="relative w-full h-64 flex items-center justify-center">
+              <canvas id="chartCategoryDoughnut"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Top Departments (Horizontal Bar Chart, 2 cols) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs lg:col-span-2">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i>
+                <span>Top Unit / Ruangan Paling Sering Mengalami Gangguan</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Identifikasi unit kerja dengan frekuensi komplain IT tertinggi untuk pemetaan prioritas infrastruktur.</p>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="chartDeptBar"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Priority Distribution (Doughnut / Pie, 1 col) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                <span>Komposisi Urgensi & Prioritas</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Rasio kendala Critical, High, Medium, dan Low.</p>
+            </div>
+            <div class="relative w-full h-64 flex items-center justify-center">
+              <canvas id="chartPriorityPie"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tables Section: Problematic Assets & Technician Leaderboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Table 1: Top Problematic Assets -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-5 border-b border-slate-100">
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
+                  <span>Perangkat Paling Sering Rusak (Aset Lemah)</span>
+                </h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Dasar data pengajuan penggantian baru (CAPEX) atau peremajaan ke pimpinan RS.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase border-b border-slate-200">
+                      <th class="py-3 px-4">Tag / Nama Aset</th>
+                      <th class="py-3 px-3">Unit & Lokasi</th>
+                      <th class="py-3 px-3 text-center">Total Rusak</th>
+                      <th class="py-3 px-3">Downtime</th>
+                      <th class="py-3 px-4 text-right">Rekomendasi Sistem</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyticsProblemAssetsBody" class="divide-y divide-slate-100">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table 2: Technician Performance Leaderboard -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-5 border-b border-slate-100">
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+                  <span>Papan Kinerja Teknisi & Kepatuhan SLA</span>
+                </h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Evaluasi produktivitas staf IT dan ketepatan waktu penyelesaian tiket.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase border-b border-slate-200">
+                      <th class="py-3 px-4">Nama Teknisi</th>
+                      <th class="py-3 px-3 text-center">Tiket Selesai</th>
+                      <th class="py-3 px-3 text-center">Rata-Rata Respon</th>
+                      <th class="py-3 px-3 text-center">Rata-Rata Durasi</th>
+                      <th class="py-3 px-4 text-right">Kepatuhan SLA</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyticsTechLeaderboardBody" class="divide-y divide-slate-100">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: CAMERA SCANNER (QR & Barcode)                                    -->
+  <!-- ======================================================================= -->
+  <div id="modalCameraScanner" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-5 h-5 text-sky-600"></i>
+          <h3 id="cameraScannerModalTitle" class="font-bold text-slate-900">Pemindai Barcode / QR Code</h3>
+        </div>
+        <button onclick="closeCameraScanner()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="relative overflow-hidden rounded-xl bg-black min-h-[260px] flex items-center justify-center">
+        <div id="qrReader" class="w-full"></div>
+      </div>
+
+      <!-- Permission & Insecure Context Warning Alert -->
+      <div id="scannerPermissionAlert" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-2">
+        <div class="flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <div>
+            <strong class="font-bold block">Izin Kamera Belum Diberikan atau Diblokir Browser</strong>
+            <p id="scannerPermissionHelpText" class="text-[11px] text-amber-800 mt-0.5">
+              Browser HP memerlukan izin untuk membuka kamera video langsung. Jika Anda mengakses via IP lokal tanpa HTTPS, browser HP membatasi WebRTC.
+            </p>
+          </div>
+        </div>
+        <div class="pt-1 flex flex-col gap-1.5">
+          <button type="button" onclick="forceRequestCameraPermission()" class="w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-xs">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span>Minta Ulang Notifikasi Izin Kamera</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Native Camera Capture Fallback (Works 100% on all mobile browsers even without HTTPS) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-1.5">
+        <span class="text-[11px] font-bold text-slate-700 block">Alternatif Langsung Kamera HP:</span>
+        <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-4 rounded-xl text-xs shadow-xs transition-all w-full justify-center">
+          <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i>
+          <span>Jepret Foto Barcode (Kamera HP Bawaan)</span>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleScanFromFile(this)">
+        </label>
+        <span class="text-[10px] text-slate-400 block">Dapat langsung memotret stiker barcode tanpa batasan WebRTC/HTTPS.</span>
+      </div>
+
+      <p class="text-xs text-center text-slate-500">
+        Arahkan kamera ke stiker Barcode atau QR Code perangkat. Sistem akan otomatis mendeteksi.
+      </p>
+
+      <button onclick="closeCameraScanner()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+        Batal / Tutup Scanner
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: SUCCESS TICKET CREATION (Nomor Resi Unik)                         -->
+  <!-- ======================================================================= -->
+  <div id="modalTicketCreated" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center space-y-6">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center mx-auto shadow-sm">
+        <i data-lucide="check" class="w-8 h-8"></i>
+      </div>
+
+      <div>
+        <h3 class="text-2xl font-black text-slate-900">Laporan Berhasil Diterima!</h3>
+        <p class="text-xs text-slate-500 mt-1">Simpan nomor tiket Anda di bawah untuk memantau proses perbaikan oleh tim IT.</p>
+      </div>
+
+      <div class="bg-slate-50 border-2 border-dashed border-sky-300 rounded-2xl p-5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Nomor Tiket Anda</span>
+        <div class="flex items-center justify-center gap-2">
+          <span id="createdTicketNumberDisplay" class="text-2xl font-mono font-black text-sky-700">T-IT-261021-001</span>
+          <button onclick="copyCreatedTicketNumber()" title="Salin Nomor Tiket" class="p-1.5 text-slate-500 hover:text-sky-600 bg-white rounded-lg border border-slate-200">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2">
+        <button onclick="goToTrackCreatedTicket()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>Lacak Tiket Ini Sekarang</span>
+        </button>
+        <button onclick="closeModalCreatedTicket()" class="w-full py-2.5 text-slate-500 hover:text-slate-800 text-xs font-semibold">
+          Tutup & Kembali ke Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: PRINT STIKER ASSET (BARCODE & QR CODE LABEL)                     -->
+  <!-- ======================================================================= -->
+  <div id="modalPrintLabel" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 no-print">
+        <div class="flex items-center gap-2">
+          <i data-lucide="printer" class="w-5 h-5 text-sky-600"></i>
+          <h3 class="font-bold text-slate-900">Cetak Label Stiker Aset IT</h3>
+        </div>
+        <button onclick="closePrintModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printableLabelArea" class="py-4">
+        <div class="asset-sticker-label text-center border-2 border-slate-900 rounded-xl p-5 bg-white space-y-3">
+          
+          <!-- Header company -->
+          <div class="border-b border-slate-300 pb-2">
+            <span class="text-[10px] font-black tracking-widest uppercase text-slate-700 block">INTERNAL IT ASSET TAG</span>
+            <h4 id="labelAssetName" class="text-base font-extrabold text-slate-900 leading-tight">Printer Epson L3110</h4>
+            <p id="labelAssetDept" class="text-xs text-slate-600">Dept. Finance - Lantai 2</p>
+          </div>
+
+          <!-- QR Code Display -->
+          <div class="flex flex-col items-center justify-center py-1">
+            <img id="labelQrImg" src="" alt="Asset QR Code" class="w-40 h-40 border border-slate-200 rounded-lg p-1 bg-white">
+            <span id="labelQrUrlText" class="text-[9px] font-mono text-slate-400 mt-1 truncate max-w-[260px] text-center select-all"></span>
+          </div>
+
+          <!-- Barcode Display (JsBarcode) -->
+          <div class="flex flex-col items-center justify-center">
+            <svg id="labelBarcodeSvg" class="max-w-full h-14"></svg>
+          </div>
+
+          <!-- Scan instruction for users -->
+          <div class="bg-slate-100 rounded-lg py-1.5 px-2 border border-slate-200">
+            <p class="text-[10px] text-slate-600 font-medium">
+              💡 <em>Ada kendala alat? Buka kamera HP dan scan QR Code di atas untuk lapor instan tanpa login.</em>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 no-print">
+        <button onclick="closePrintModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+          Tutup
+        </button>
+        <button onclick="window.print()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak Stiker Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: CETAK BUNDEL BARCODE & QR CODE ASET                              -->
+  <!-- ======================================================================= -->
+  <div id="modalBundlePrintLabel" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-5xl w-full p-6 space-y-4 max-h-[95vh] overflow-y-auto">
+      
+      <!-- Modal Header (no-print) -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 no-print">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Cetak Bundel Stiker Barcode & QR Aset</h3>
+            <p class="text-[11px] text-slate-500">Cetak banyak label barcode & QR sekaligus pada lembar kertas stiker A4 atau printer thermal</p>
+          </div>
+        </div>
+        <button onclick="closeBundlePrintModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Filter & Settings Toolbar (no-print) -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          
+          <!-- Source Selector -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Sumber / Pilihan Aset</label>
+            <select id="bundleSourceFilter" onchange="handleBundleFilterChange()" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-medium">
+              <option value="selected">Pilihan Centang Tabel Saja</option>
+              <option value="all">Semua Aset Aktif</option>
+              <option value="department">Filter Departemen</option>
+              <option value="category">Filter Kategori</option>
+            </select>
+          </div>
+
+          <!-- Secondary Filter: Dept or Cat -->
+          <div id="bundleDeptFilterWrapper" class="hidden">
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Departemen</label>
+            <select id="bundleDeptSelect" onchange="loadAndRenderBundleLabels()" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800">
+              <option value="all">Semua Departemen</option>
+            </select>
+          </div>
+
+          <div id="bundleCatFilterWrapper" class="hidden">
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Kategori</label>
+            <select id="bundleCatSelect" onchange="loadAndRenderBundleLabels()" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800">
+              <option value="all">Semua Kategori</option>
+              <option value="Printer">Printer</option>
+              <option value="PC Desktop">PC Desktop</option>
+              <option value="Laptop">Laptop</option>
+              <option value="Scanner">Scanner</option>
+              <option value="Monitor">Monitor</option>
+              <option value="Jaringan / Network">Jaringan / Network</option>
+              <option value="Server">Server</option>
+            </select>
+          </div>
+
+          <!-- Layout Sheet Format -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Layout Kertas Stiker</label>
+            <select id="bundleLayoutSelect" onchange="handleBundleLayoutChange()" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-medium">
+              <option value="grid-3-15" selected>Kertas A4 - 3 Kolom (15 Label / Lembar, 3x5) [Standar]</option>
+              <option value="grid-3-18">Kertas A4 - 3 Kolom Rapat (18 Label / Lembar, 3x6) [Muat 1 Lembar]</option>
+              <option value="grid-2-10">Kertas A4 - 2 Kolom (10 Label / Lembar, 2x5) [Tom & Jerry]</option>
+              <option value="grid-2-8">Kertas A4 - 2 Kolom Besar (8 Label / Lembar, 2x4)</option>
+              <option value="grid-1">Printer Thermal Roll (1 Kolom Kontinu)</option>
+            </select>
+          </div>
+
+          <!-- Label Content Mode -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tampilan Label</label>
+            <select id="bundleLabelTypeSelect" onchange="handleBundleLabelTypeChange()" class="w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-800 font-medium">
+              <option value="full">Lengkap (QR + Barcode + Info)</option>
+              <option value="barcode-only">Kompak (Barcode 128 + Tag)</option>
+              <option value="qr-only">QR Code Saja + Tag</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="bundleAssetCountBadge" class="px-2.5 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-800">
+              Memuat data aset...
+            </span>
+            <span class="text-[11px] text-slate-400">Siap dicetak ke printer fisik (A4 Portrait)</span>
+          </div>
+
+          <button type="button" onclick="loadAndRenderBundleLabels()" class="text-xs text-sky-600 hover:text-sky-800 font-semibold flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh Preview</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Area for Bundle Preview -->
+      <div id="printableBundleArea" class="py-2">
+        <div id="bundleStickersGrid">
+          <!-- Dynamically populated sheets and stickers -->
+        </div>
+      </div>
+
+      <!-- Modal Footer (no-print) -->
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 no-print">
+        <button type="button" onclick="closeBundlePrintModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+          Tutup
+        </button>
+        <button type="button" onclick="printBundleLabels()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-all">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak Bundel Sekarang</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: IT TICKET ACTION (Update Status, Notes, Assignment)               -->
+  <!-- ======================================================================= -->
+  <div id="modalTicketAction" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span id="modalActionHeaderSubtitle" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pembaruan Penanganan</span>
+          <h3 id="modalActionTicketNumber" class="text-lg font-black font-mono text-sky-700">T-IT-261021-001</h3>
+        </div>
+        <button onclick="closeTicketActionModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1 text-xs">
+        <div><span class="text-slate-500">Perangkat:</span> <strong id="modalActionAssetName">Printer Epson L3110</strong></div>
+        <div><span class="text-slate-500">Pelapor:</span> <strong id="modalActionReporter">Agus Prasetyo (Finance)</strong></div>
+        <div><span class="text-slate-500">Kendala:</span> <span id="modalActionDesc" class="italic text-slate-700">Roller macet...</span></div>
+        <div id="modalActionPhotoWrapper" class="hidden pt-2">
+          <span class="text-slate-500 block mb-1 font-semibold">Foto Kerusakan:</span>
+          <a id="modalActionPhotoLink" href="" target="_blank">
+            <img id="modalActionPhotoImg" src="" alt="Foto" class="h-28 rounded-lg border border-slate-300">
+          </a>
+        </div>
+      </div>
+
+      <!-- SLA & Timestamp Tracking Card -->
+      <div id="modalSlaBox" class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 text-xs space-y-3">
+        <div class="flex items-center justify-between border-b border-indigo-100 pb-2">
+          <span class="font-bold text-indigo-900 flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
+            <i data-lucide="timer" class="w-3.5 h-3.5 text-indigo-600"></i>
+            Pengukuran Waktu SLA (Keluhan Terbit &rarr; Teknisi Datang &rarr; Selesai)
+          </span>
+          <span id="modalSlaStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+            Audit Waktu
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-white p-2.5 rounded-lg border border-indigo-100 shadow-xs">
+            <span class="text-[10px] text-slate-400 block font-semibold">1. Keluhan Terbit:</span>
+            <p id="modalSlaCreatedAt" class="font-mono font-bold text-slate-800 text-[11px] mt-0.5">-</p>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-indigo-100 shadow-xs">
+            <span class="text-[10px] text-slate-400 block font-semibold">2. Teknisi Tiba (Scan):</span>
+            <p id="modalSlaArrivedAt" class="font-mono font-bold text-indigo-700 text-[11px] mt-0.5">Belum Scan Barcode</p>
+            <span id="modalSlaResponseDuration" class="text-[10px] text-emerald-600 font-semibold block"></span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-indigo-100 shadow-xs">
+            <span class="text-[10px] text-slate-400 block font-semibold">3. Selesai Penanganan:</span>
+            <p id="modalSlaResolvedAt" class="font-mono font-bold text-slate-800 text-[11px] mt-0.5">Sedang Dikerjakan</p>
+            <span id="modalSlaWorkDuration" class="text-[10px] text-indigo-600 font-semibold block"></span>
+          </div>
+        </div>
+
+        <!-- Button to Scan Barcode On-Site if not yet scanned -->
+        <div id="modalScanArrivalPrompt" class="pt-1">
+          <button type="button" onclick="triggerScanArrivalForModal()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
+            <i data-lucide="scan" class="w-4 h-4"></i>
+            <span>Scan Barcode Alat di Lokasi (Catat Waktu Kedatangan)</span>
+          </button>
+          <span class="text-[10px] text-slate-500 mt-1 block text-center">
+            Pindai barcode fisik pada perangkat untuk memvalidasi kehadiran Anda di tempat dan merekam Waktu Tanggap.
+          </span>
+        </div>
+
+        <!-- Button to Scan Barcode On-Site when Finished/Resolved -->
+        <div id="modalScanResolvePrompt" class="pt-1 hidden">
+          <button type="button" onclick="triggerScanResolveForModal()" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Scan Barcode Alat (Validasi Selesai Penanganan)</span>
+          </button>
+          <span class="text-[10px] text-slate-500 mt-1 block text-center">
+            Pindai barcode fisik pada perangkat untuk mengunci waktu penyelesaian dan mengembalikan status alat menjadi Aktif.
+          </span>
+        </div>
+      </div>
+
+      <form id="ticketActionForm" onsubmit="handleUpdateTicketStatus(event)" class="space-y-4">
+        <input type="hidden" id="actionTicketId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ubah Status Tiket</label>
+            <select id="actionStatusSelect" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white font-semibold focus:ring-2 focus:ring-sky-500">
+              <option value="Open">Open (Menunggu)</option>
+              <option value="In Progress">In Progress (Sedang Dikerjakan)</option>
+              <option value="Resolved">Resolved (Selesai Diperbaiki)</option>
+              <option value="Closed">Closed (Ditutup)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Teknisi Penanggung Jawab</label>
+            <input type="text" id="actionAssignedTo" placeholder="Nama teknisi..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan Teknis & Solusi Perbaikan</label>
+          <textarea id="actionTechnicianNotes" rows="3" placeholder="Tuliskan tindakan yang dilakukan (misal: Pembersihan roller berhasil, ganti sparepart karet penarik, tes cetak 10 lembar lancar)..." class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-sky-500"></textarea>
+          <span class="text-[11px] text-slate-400 mt-1 block">Catatan ini dapat dibaca oleh pelapor saat mengecek resi tiket.</span>
+        </div>
+
+        <!-- Spare part yang dipakai untuk perbaikan tiket ini -->
+        <div class="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-4 h-4 text-amber-600"></i>
+              Spare Part Perbaikan
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Catat suku cadang yang diambil dari stok saat menangani tiket ini.</p>
+          </div>
+          <button type="button" onclick="openSparePartUsageModal(currentManagingTicket ? currentManagingTicket.id : null)" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-all shrink-0">
+            <i data-lucide="package-minus" class="w-4 h-4"></i>
+            <span>Gunakan Part</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btnCloseTicketActionDetail" onclick="closeTicketActionModal()" class="hidden px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-sm transition-all">
+            Tutup
+          </button>
+          <button type="button" id="btnCancelTicketAction" onclick="closeTicketActionModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-all">
+            Batal
+          </button>
+          <button type="submit" id="btnSaveTicketAction" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: ADD / EDIT ASSET                                                 -->
+  <!-- ======================================================================= -->
+  <div id="modalAssetForm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 id="assetModalTitle" class="font-bold text-slate-900 text-lg">Tambah Aset IT Baru</h3>
+        <button onclick="closeAssetModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="assetForm" onsubmit="handleSaveAsset(event)" class="space-y-4">
+        <input type="hidden" id="assetFormId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-700 uppercase">Tag / ID Aset *</label>
+              <button type="button" onclick="autoGenerateNewAssetTag()" class="text-[10px] text-sky-600 hover:text-sky-800 font-bold flex items-center gap-0.5" title="Generate kode tag unik otomatis">
+                <i data-lucide="sparkles" class="w-3 h-3 text-amber-500"></i>
+                <span>Auto ID</span>
+              </button>
+            </div>
+            <div class="relative">
+              <input type="text" id="formAssetTag" required placeholder="Contoh: PRN-001" class="w-full text-xs font-mono font-bold uppercase border border-slate-300 rounded-xl p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori *</label>
+            <select id="formAssetCategory" onchange="onCategoryChangeGenerateTag(this.value)" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white font-medium">
+              <option value="Printer">Printer</option>
+              <option value="Laptop">Laptop</option>
+              <option value="PC Desktop">PC Desktop</option>
+              <option value="Network">Network (Switch/Router)</option>
+              <option value="Server">Server</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Perangkat *</label>
+          <input type="text" id="formAssetName" required placeholder="Contoh: Printer HP LaserJet Pro M404n" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Departemen / Unit *</label>
+            <select id="formAssetDept" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white font-medium">
+              <option value="">-- Pilih Unit --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi Fisik *</label>
+            <input type="text" id="formAssetLocation" required placeholder="Contoh: Lt. 2 Meja Kasir" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal Beli</label>
+            <input type="date" id="formAssetPurchaseDate" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status Aset</label>
+            <select id="formAssetStatus" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+              <option value="Aktif">Aktif</option>
+              <option value="Rusak">Rusak</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Scrap">Scrap (Afkir)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Spesifikasi Detail</label>
+          <textarea id="formAssetSpecs" rows="2" placeholder="Spesifikasi hardware / serial number..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeAssetModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Simpan Data Aset</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: ADD PREVENTIVE MAINTENANCE                                       -->
+  <!-- ======================================================================= -->
+  <div id="modalMaintenanceForm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-slate-900 text-lg">Tambah Jadwal Maintenance</h3>
+        <button onclick="closeMaintenanceModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="maintenanceForm" onsubmit="handleSaveMaintenance(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Pemeliharaan *</label>
+          <input type="text" id="maintTitle" required placeholder="Contoh: Servis & Pembersihan Printer Rutin" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Aset Sasaran *</label>
+          <select id="maintAssetSelect" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Frekuensi (Hari) *</label>
+            <select id="maintFrequency" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+              <option value="7">Mingguan (7 Hari)</option>
+              <option value="14">Dua Mingguan (14 Hari)</option>
+              <option value="30" selected>Bulanan (30 Hari)</option>
+              <option value="90">Triwulan (90 Hari)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jadwal Pertama *</label>
+            <input type="date" id="maintNextDate" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Prosedur SOP</label>
+          <textarea id="maintDesc" rows="2" placeholder="Item yang harus diperiksa teknisi..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeMaintenanceModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs">
+            Simpan Jadwal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: IT LOGIN MODAL                                                   -->
+  <!-- ======================================================================= -->
+  <div id="modalLogin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Login Portal IT Staff</h3>
+        </div>
+        <button onclick="closeLoginModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username</label>
+          <input type="text" id="loginUsername" required class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+          <input type="password" id="loginPassword" required class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-md transition-all">
+          Masuk ke Portal Internal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: AJUKAN PEMUSNAHAN BARANG RUSAK (DISPOSAL PROPOSAL BUNDLE & SCAN)  -->
+  <!-- ======================================================================= -->
+  <div id="modalProposeDisposal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Ajukan Pemusnahan Barang (Bundle & Scan)</h3>
+            <p class="text-[11px] text-slate-500">Buat Berita Acara Pemusnahan (BAP) untuk satu atau banyak barang sekaligus</p>
+          </div>
+        </div>
+        <button onclick="closeProposeDisposalModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="proposeDisposalForm" onsubmit="handleProposeDisposalSubmit(event)" class="space-y-4">
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Bundel / Kegiatan Pemusnahan</label>
+          <input type="text" id="disposalBundleTitle" placeholder="Contoh: Pemusnahan Batch Q4 2026 - Perangkat Rusak Berat Gudang & Pelayanan" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-rose-500">
+        </div>
+
+        <!-- Section: Tambah Barang ke Bundel (Scan & Dropdown) -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-sky-600"></i>
+              <span>Daftar Barang dalam Bundel</span>
+            </span>
+            <span id="disposalBundleCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 Barang Terpilih</span>
+          </div>
+
+          <!-- Input Controls: Barcode Scan or Select from Dropdown -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <button type="button" onclick="startDisposalScanAdd()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-all shrink-0">
+              <i data-lucide="scan" class="w-4 h-4"></i>
+              <span>📷 Scan Barcode Tambah Barang</span>
+            </button>
+
+            <div class="flex-1 flex items-center gap-1.5">
+              <select id="disposalAssetSelect" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white focus:ring-2 focus:ring-rose-500">
+                <!-- Populated via JS -->
+              </select>
+              <button type="button" onclick="handleAddSelectedAssetToBundle()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shrink-0 transition-all">
+                + Tambah
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Bundle Items List -->
+          <div id="disposalBundleItemsList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <div id="disposalBundleEmptyAlert" class="p-4 text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-300">
+              <i data-lucide="inbox" class="w-6 h-6 mx-auto mb-1 text-slate-300"></i>
+              <span>Belum ada barang di dalam bundel. Silakan scan barcode atau pilih aset dari menu di atas.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tingkat Kerusakan Umum *</label>
+            <select id="disposalDamageLevel" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+              <option value="Total Loss (Mati Total)" selected>Total Loss (Mati Total)</option>
+              <option value="Rusak Berat (Tidak Ekonomis Diperbaiki)">Rusak Berat (Tidak Ekonomis Diperbaiki)</option>
+              <option value="Melewati Batas Usia Pakai (EOL/Usang)">Melewati Batas Usia Pakai (EOL/Usang)</option>
+              <option value="Komponen/Sparepart Tidak Tersedia">Komponen/Sparepart Tidak Tersedia</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Rencana Metode Pemusnahan *</label>
+            <select id="disposalMethod" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+              <option value="Pemusnahan Fisik (Dihancurkan)" selected>Pemusnahan Fisik (Dihancurkan)</option>
+              <option value="Pengolahan Limbah Elektronik (E-Waste)">Pengolahan Limbah Elektronik (E-Waste)</option>
+              <option value="Kanibalisasi Sparepart (Dilepas Komponen)">Kanibalisasi Sparepart (Dilepas Komponen)</option>
+              <option value="Lelang / Hibah Scrap">Lelang / Hibah Scrap</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Alasan Detail Pemusnahan / Riwayat Kerusakan *</label>
+          <textarea id="disposalReason" required rows="2" placeholder="Jelaskan hasil diagnosis teknisi, kronologi kerusakan, atau alasan mengapa seluruh barang di atas tidak dapat diperbaiki lagi..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pengusul *</label>
+            <input type="text" id="disposalProposedBy" required placeholder="Nama Teknisi / Staff IT" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Foto Bukti Fisik Kerusakan</label>
+            <input type="file" id="disposalPhoto" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="disposalNotes" placeholder="Catatan nomor inventaris lama, serial sparepart yang dilepas, dll." class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeProposeDisposalModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Terbitkan Berita Acara (BAP Bundle)</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: DETAIL BERITA ACARA PEMUSNAHAN (BAP) & LOG AUDIT                 -->
+  <!-- ======================================================================= -->
+  <div id="modalDisposalDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      
+      <!-- Top Action Bar -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="file-check" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div>
+            <span id="detailDisposalBapNumber" class="font-mono font-bold text-slate-900 text-base">BAP-IT-XXXXXX</span>
+            <span id="detailDisposalStatusBadge" class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Diajukan</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="printDisposalBAP()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all" title="Cetak Berita Acara Resmi">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Cetak Dokumen</span>
+          </button>
+          <button onclick="closeDisposalDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Certificate Area -->
+      <div id="disposalPrintArea" class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200 space-y-4 text-xs">
+        
+        <!-- Header Kop -->
+        <div class="text-center border-b-2 border-slate-800 pb-3">
+          <h2 class="text-sm font-black text-slate-900 uppercase tracking-wide">BERITA ACARA PEMUSNAHAN / AFKIR BARANG INVENTARIS IT</h2>
+          <p class="text-[11px] text-slate-600 font-medium">Sistem Manajemen Layanan TI & Inventaris Terintegrasi</p>
+          <p class="font-mono text-[11px] font-bold text-slate-700 mt-1">Nomor Registrasi: <span id="bapPrintNo" class="text-sky-800">BAP-IT-...</span></p>
+        </div>
+
+        <!-- Asset Details Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Judul / Kegiatan:</span> <span id="bapAssetName" class="font-bold text-slate-900 text-sm">Bundle Pemusnahan</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Total Barang Fisik:</span> <span id="bapAssetTag" class="font-mono font-bold text-slate-800 text-sm">0 Aset</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Unit / Departemen:</span> <span id="bapDept" class="font-semibold text-slate-700">-</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Tingkat Kerusakan:</span> <span id="bapDamageLevel" class="font-bold text-rose-600">-</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Metode Pemusnahan:</span> <span id="bapMethod" class="font-semibold text-slate-700">-</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Status BAP Saat Ini:</span> <span id="bapStatusText" class="font-bold text-sky-700">-</span></div>
+        </div>
+
+        <!-- Reason & Description -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Alasan Pemusnahan & Hasil Diagnosis Teknis:</span>
+          <p id="bapReason" class="text-slate-800 italic leading-relaxed whitespace-pre-line">-</p>
+        </div>
+
+        <!-- Bundle Items Table (Interactive with Physical Verification Badges) -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 block text-[11px] uppercase font-bold">Daftar Rincian Barang Fisik dalam BAP:</span>
+            <span id="bapDetailItemsCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">0 Barang</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+                <tr>
+                  <th class="py-2 px-2.5">No</th>
+                  <th class="py-2 px-2.5">Tag & Barcode</th>
+                  <th class="py-2 px-2.5">Nama Perangkat</th>
+                  <th class="py-2 px-2.5">Unit / Lokasi</th>
+                  <th class="py-2 px-2.5">Kerusakan</th>
+                  <th class="py-2 px-2.5 text-right">Verifikasi Fisik</th>
+                </tr>
+              </thead>
+              <tbody id="bapDetailItemsTableBody" class="divide-y divide-slate-100">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Photo preview if available -->
+        <div id="bapPhotoContainer" class="hidden bg-white p-3.5 rounded-xl border border-slate-200">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold mb-2">Dokumentasi Bukti Fisik Kerusakan:</span>
+          <img id="bapPhotoImg" src="" alt="Bukti Kerusakan" class="max-h-48 rounded-lg border border-slate-200 object-cover">
+        </div>
+
+        <!-- Stakeholders & Signatures Table -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white p-3.5 rounded-xl border border-slate-200 text-center text-[11px]">
+          <div class="p-2 border border-slate-100 rounded-lg">
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Diajukan Oleh</span>
+            <div class="h-10 flex items-center justify-center font-bold text-slate-800" id="bapSignProposed">-</div>
+            <span class="text-[10px] text-slate-500">Teknisi / Staff IT</span>
+          </div>
+          <div class="p-2 border border-slate-100 rounded-lg">
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Disetujui Oleh</span>
+            <div class="h-10 flex items-center justify-center font-bold text-slate-800" id="bapSignApproved">-</div>
+            <span class="text-[10px] text-slate-500">Pimpinan / IT Manager</span>
+          </div>
+          <div class="p-2 border border-slate-100 rounded-lg">
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Eksekutor & Saksi</span>
+            <div class="h-10 flex flex-col items-center justify-center font-bold text-slate-800 text-[10px]">
+              <span id="bapSignExecuted">-</span>
+              <span id="bapSignWitness" class="text-slate-500 font-normal">Saksi: -</span>
+            </div>
+            <span class="text-[10px] text-slate-500" id="bapDateText">Tgl Pemusnahan: -</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Panel for Next Workflow Step -->
+      <div id="disposalActionPanel" class="p-4 bg-slate-900 text-white rounded-2xl space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>Tindakan / Approval Manajemen & Eksekusi</span>
+        </h4>
+
+        <!-- Action Step 1: Approval (Diajukan -> Disetujui) -->
+        <div id="stepApprovalContainer" class="hidden space-y-2">
+          <p class="text-xs text-slate-300">Pengajuan bundel pemusnahan ini menunggu persetujuan IT Manager / Manajemen untuk dapat dimusnahkan.</p>
+          <div class="flex items-center gap-2">
+            <button onclick="approveDisposal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>Setujui Pemusnahan</span>
+            </button>
+            <button onclick="rejectDisposal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all">
+              <i data-lucide="x" class="w-4 h-4"></i>
+              <span>Tolak Pengajuan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Step 2: Physical Execution with Barcode Scanning (Disetujui -> Dimusnahkan) -->
+        <div id="stepExecutionContainer" class="hidden space-y-3">
+          
+          <!-- Barcode Physical Scan Verification Box -->
+          <div class="p-3.5 bg-slate-800/80 rounded-xl border border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="scan" class="w-4 h-4 text-emerald-400"></i>
+                <span class="text-xs font-bold text-white uppercase tracking-wider">Verifikasi Fisik Barcode Setiap Barang:</span>
+              </div>
+              <span id="bapVerifyProgressBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                0 / 0 Terverifikasi
+              </span>
+            </div>
+
+            <p class="text-[11px] text-slate-300">Pindai fisik stiker barcode pada setiap perangkat untuk memastikan barang fisik benar-benar ada sebelum dimusnahkan:</p>
+            
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <button type="button" onclick="startDisposalScanVerify()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-all shrink-0">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>📷 Buka Kamera Scan Barcode</span>
+              </button>
+
+              <div class="flex-1 flex items-center gap-1.5">
+                <input type="text" id="manualScanVerifyInput" onkeydown="if(event.key==='Enter'){handleManualScanVerifySubmit();}" placeholder="Atau ketik / tembak scanner USB..." class="w-full text-xs bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:ring-1 focus:ring-emerald-500">
+                <button type="button" onclick="handleManualScanVerifySubmit()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl shrink-0 transition-all">
+                  Verifikasi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-bold mb-1">Nama Saksi Pemusnahan *</label>
+              <input type="text" id="execWitnessName" placeholder="Cth: Pak Joko - GA / Auditing" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-bold mb-1">Tanggal Eksekusi Fisik *</label>
+              <input type="date" id="execDisposalDate" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            </div>
+          </div>
+
+          <button onclick="executeDisposalPhysical()" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Konfirmasi Barang Telah Dimusnahkan Fisik (Status Aset: Scrap)</span>
+          </button>
+        </div>
+
+        <!-- Step Completed -->
+        <div id="stepCompletedContainer" class="hidden text-xs text-emerald-400 flex items-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>BAP ini telah selesai dan ditutup secara resmi. Seluruh aset berstatus Scrap.</span>
+        </div>
+      </div>
+
+      <!-- Audit Log Timeline -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+          <span>Log Riwayat & Audit Trail BAP</span>
+        </h4>
+        <div id="disposalAuditLogsList" class="max-h-40 overflow-y-auto space-y-2 divide-y divide-slate-100 text-xs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+        <!-- Step Completed -->
+        <div id="stepCompletedContainer" class="hidden text-xs text-emerald-400 flex items-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>BAP ini telah selesai dan ditutup secara resmi. Aset telah berstatus Scrap.</span>
+        </div>
+      </div>
+
+      <!-- Audit Log Timeline -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+          <span>Log Riwayat & Audit Trail BAP</span>
+        </h4>
+        <div id="disposalAuditLogsList" class="max-h-40 overflow-y-auto space-y-2 divide-y divide-slate-100 text-xs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: DETAIL PEMBERITAHUAN / NOTIFIKASI                                -->
+  <!-- ======================================================================= -->
+  <div id="modalNotificationDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div id="notifDetailIconBox" class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i id="notifDetailIcon" data-lucide="bell" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Detail Pemberitahuan</h3>
+            <span id="notifDetailTime" class="text-[11px] text-slate-400">Baru saja</span>
+          </div>
+        </div>
+        <button onclick="closeNotificationDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <span id="notifDetailTypeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Info</span>
+          <h4 id="notifDetailTitle" class="text-sm font-bold text-slate-900 mt-1">Judul Notifikasi</h4>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed whitespace-pre-line" id="notifDetailMessage">
+          Isi lengkap pesan notifikasi...
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+        <button type="button" onclick="closeNotificationDetailModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+          Tutup
+        </button>
+        <button type="button" id="notifDetailActionBtn" onclick="handleNotificationDetailAction()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span id="notifDetailActionText">Buka Halaman Terkait</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: FORM PEMINJAMAN PERANGKAT IT + E-SIGNATURE                       -->
+  <!-- ======================================================================= -->
+  <div id="modalLoanForm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="handshake" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Catat Peminjaman Perangkat IT</h3>
+            <p class="text-[11px] text-slate-500">Handover perangkat dengan tanda tangan digital peminjam</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLoanModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="loanForm" onsubmit="handleLoanSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Peminjam *</label>
+            <input type="text" id="loanBorrowerName" required placeholder="Cth: Dr. Andi / Rapat Direksi" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unit / Departemen *</label>
+            <select id="loanBorrowerDepartment" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white font-medium focus:ring-2 focus:ring-indigo-500">
+              <option value="">-- Pilih Unit --</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keperluan / Acara *</label>
+          <input type="text" id="loanPurpose" required placeholder="Cth: Seminar Dokter Tamu, Rapat Manajemen, Pelatihan" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal Pinjam *</label>
+            <input type="date" id="loanDate" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Batas Waktu Kembali *</label>
+            <input type="date" id="loanDueDate" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Petugas Serah Terima</label>
+            <input type="text" id="loanHandoverBy" placeholder="Nama staf IT" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <!-- Perangkat yang dipinjam -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="laptop" class="w-4 h-4 text-indigo-600"></i>
+              <span>Perangkat yang Dipinjam</span>
+            </span>
+            <span id="loanItemCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 Perangkat</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <button type="button" onclick="openCameraScanner('loan')" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shrink-0">
+              <i data-lucide="scan" class="w-4 h-4"></i>
+              <span>Scan Barcode</span>
+            </button>
+            <div class="flex-1 flex items-center gap-1.5">
+              <select id="loanAssetSelect" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white focus:ring-2 focus:ring-indigo-500">
+                <option value="">-- Pilih Perangkat Tersedia --</option>
+              </select>
+              <button type="button" onclick="handleAddLoanAsset()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shrink-0">
+                + Tambah
+              </button>
+            </div>
+          </div>
+
+          <div id="loanSelectedItemsList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+            <div class="p-4 text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-300">
+              Belum ada perangkat dipilih. Scan barcode atau pilih dari menu di atas.
+            </div>
+          </div>
+        </div>
+
+        <!-- E-Signature -->
+        <div class="p-4 bg-indigo-50/60 rounded-2xl border border-indigo-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="pen-line" class="w-4 h-4 text-indigo-600"></i>
+                Tanda Tangan Digital Peminjam *
+              </span>
+              <p class="text-[10px] text-slate-500 mt-0.5">Gunakan jari / stylus langsung pada layar sentuh HP</p>
+            </div>
+            <button type="button" onclick="clearSignaturePad('loanSignatureCanvas')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-semibold rounded-lg border border-indigo-200 flex items-center gap-1">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+              Hapus
+            </button>
+          </div>
+          <canvas id="loanSignatureCanvas" class="signature-pad w-full" width="900" height="240"></canvas>
+          <input type="text" id="loanSignatureName" placeholder="Nama terang penandatangan (opsional)" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan Serah Terima (Opsional)</label>
+          <textarea id="loanNotes" rows="2" placeholder="Cth: kelengkapan kabel, charger, kondisi fisik awal..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeLoanModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Batal</button>
+          <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Peminjaman</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: DETAIL PEMINJAMAN & FORM PENGEMBALIAN + E-SIGNATURE               -->
+  <!-- ======================================================================= -->
+  <div id="modalLoanDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="handshake" class="w-5 h-5 text-indigo-300"></i>
+          </div>
+          <div>
+            <span id="loanDetailNumber" class="font-mono font-bold text-slate-900 text-base">P-IT-XXXXXX-XXX</span>
+            <span id="loanDetailStatusBadge" class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Dipinjam</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeLoanDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="loanDetailInfo" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="laptop" class="w-4 h-4 text-indigo-500"></i>
+          <span>Perangkat Dipinjam</span>
+        </h4>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+              <tr>
+                <th class="py-2 px-3">Tag</th>
+                <th class="py-2 px-3">Perangkat</th>
+                <th class="py-2 px-3">Kondisi Awal</th>
+                <th class="py-2 px-3">Status Kembali</th>
+              </tr>
+            </thead>
+            <tbody id="loanDetailItemsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="loanDetailSignatures" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Form Pengembalian -->
+      <div id="loanReturnPanel" class="p-4 bg-slate-900 text-white rounded-2xl space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+          <span>Pengembalian & Tanda Tangan Penerimaan</span>
+        </h4>
+        <button type="button" onclick="openLoanReturnScanner()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
+          <i data-lucide="scan" class="w-4 h-4"></i>
+          <span>Scan Verifikasi Fisik Perangkat</span>
+        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold mb-1">Diterima Oleh *</label>
+            <input type="text" id="loanReturnReceivedBy" placeholder="Nama petugas IT penerima" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold mb-1">Catatan Pengembalian</label>
+            <input type="text" id="loanReturnNotes" placeholder="Cth: kondisi baik, lengkap dengan charger" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+        <div class="bg-slate-800/70 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-white uppercase tracking-wider">Tanda Tangan Penerima *</span>
+            <button type="button" onclick="clearSignaturePad('loanReturnSignatureCanvas')" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold rounded-lg flex items-center gap-1">
+              <i data-lucide="eraser" class="w-3 h-3"></i>
+              Hapus
+            </button>
+          </div>
+          <canvas id="loanReturnSignatureCanvas" class="signature-pad signature-pad-dark w-full" width="900" height="200"></canvas>
+        </div>
+        <button type="button" onclick="handleLoanReturn()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>Selesaikan Pengembalian</span>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+          <span>Log Aktivitas</span>
+        </h4>
+        <div id="loanDetailLogs" class="space-y-2 max-h-40 overflow-y-auto"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: FORM MASTER SPARE PART                                           -->
+  <!-- ======================================================================= -->
+  <div id="modalSparePartForm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="package" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="sparePartModalTitle" class="font-bold text-slate-900 text-base">Tambah Spare Part Baru</h3>
+            <p class="text-[11px] text-slate-500">Master data suku cadang & stok minimum</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSparePartModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="sparePartForm" onsubmit="handleSaveSparePart(event)" class="space-y-4">
+        <input type="hidden" id="sparePartFormId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Part</label>
+            <input type="text" id="sparePartCode" placeholder="Kosongkan untuk otomatis (SP-...)" class="w-full text-xs font-mono font-bold uppercase border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Part *</label>
+            <input type="text" id="sparePartName" required placeholder="Cth: Karet Penarik Roller Printer" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori</label>
+            <select id="sparePartCategory" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white focus:ring-2 focus:ring-amber-500">
+              <option value="Printer">Printer</option>
+              <option value="PC Desktop">PC Desktop</option>
+              <option value="Laptop">Laptop</option>
+              <option value="Network">Network</option>
+              <option value="Konsumabel">Konsumabel (Tinta, Toner, Kertas)</option>
+              <option value="Kabel & Aksesoris">Kabel & Aksesoris</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Satuan</label>
+            <input type="text" id="sparePartUnit" value="pcs" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Harga Satuan (Rp)</label>
+            <input type="number" id="sparePartPrice" min="0" step="0.01" value="0" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Stok Awal</label>
+            <input type="number" id="sparePartStock" min="0" value="0" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+            <span id="spareStockHint" class="text-[10px] text-slate-400">Stok awal dicatat sebagai mutasi "Masuk".</span>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Stok Minimum (Alert)</label>
+            <input type="number" id="sparePartMinStock" min="0" value="5" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi Penyimpanan</label>
+            <input type="text" id="sparePartLocation" placeholder="Cth: Rak IT-2 / Gudang" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Supplier</label>
+            <input type="text" id="sparePartSupplier" placeholder="Nama toko / vendor" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan (Opsional)</label>
+          <textarea id="sparePartNotes" rows="2" placeholder="Kompatibilitas perangkat, nomor seri, dll." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeSparePartModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Batal</button>
+          <button type="submit" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Spare Part</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: DETAIL SPARE PART & RIWAYAT MUTASI                               -->
+  <!-- ======================================================================= -->
+  <div id="modalSparePartDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="package" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div>
+            <span id="spareDetailCode" class="font-mono font-bold text-slate-900 text-base">SP-XXXXXX-XXX</span>
+            <span id="spareDetailBadge" class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Stok Aman</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeSparePartDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="spareDetailInfo" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+          <span>Riwayat Mutasi Stok</span>
+        </h4>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+              <tr>
+                <th class="py-2 px-3">Waktu</th>
+                <th class="py-2 px-3">Jenis</th>
+                <th class="py-2 px-3">Jumlah</th>
+                <th class="py-2 px-3">Stok</th>
+                <th class="py-2 px-3">Tiket / Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="spareDetailMovementsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: RESTOCK SPARE PART                                               -->
+  <!-- ======================================================================= -->
+  <div id="modalSpareRestock" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
+          Restock Spare Part
+        </h3>
+        <button type="button" onclick="closeSpareRestockModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSpareRestock(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pilih Part *</label>
+          <select id="restockPartSelect" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white focus:ring-2 focus:ring-emerald-500">
+            <option value="">-- Pilih Spare Part --</option>
+          </select>
+          <div id="restockStockInfo" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jumlah Masuk *</label>
+          <input type="number" id="restockQuantity" required min="1" value="1" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Supplier (Opsional)</label>
+          <input type="text" id="restockSupplier" placeholder="Nama toko / vendor" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan</label>
+          <input type="text" id="restockNotes" placeholder="Cth: Pembelian rutin bulanan" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeSpareRestockModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Batal</button>
+          <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Simpan Stok Masuk</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: PAKAI SPARE PART UNTUK PERBAIKAN                                  -->
+  <!-- ======================================================================= -->
+  <div id="modalSpareUsage" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <i data-lucide="package-minus" class="w-5 h-5 text-amber-600"></i>
+          Gunakan Spare Part
+        </h3>
+        <button type="button" onclick="closeSparePartUsageModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSparePartUsage(event)" class="space-y-4">
+        <div id="usageTicketInfo" class="hidden p-3 bg-sky-50 rounded-xl border border-sky-200 text-xs text-sky-800"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pilih Spare Part *</label>
+          <select id="usagePartSelect" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white focus:ring-2 focus:ring-amber-500">
+            <option value="">-- Pilih Part Tersedia --</option>
+          </select>
+          <div id="usageStockInfo" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jumlah Digunakan *</label>
+            <input type="number" id="usageQuantity" required min="1" value="1" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div id="usageTicketGroup">
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tiket Perbaikan (Opsional)</label>
+            <select id="usageTicketSelect" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white focus:ring-2 focus:ring-amber-500">
+              <option value="">-- Tanpa Tiket --</option>
+            </select>
+          </div>
+        </div>
+        <div id="usageAssetGroup">
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tag Perangkat (Opsional)</label>
+          <input type="text" id="usageAssetTag" placeholder="Akan diisi otomatis dari tiket" class="w-full text-xs font-mono border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Teknisi / Petugas *</label>
+          <input type="text" id="usageActor" required placeholder="Nama teknisi" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan Pemakaian</label>
+          <input type="text" id="usageNotes" placeholder="Cth: Ganti karet penarik roller, hasil tes cetak normal" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeSparePartUsageModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Batal</button>
+          <button type="submit" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Gunakan Part</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>IT Service Management (ITSM) & Helpdesk Internal - Sistem Cepat Berbasis Barcode / QR Code</p>
+      <div class="flex items-center gap-3">
+        <span class="font-mono text-slate-400">Node.js + Native SQLite</span>
+        <span>•</span>
+        <span class="text-emerald-600 font-semibold flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Server Ready
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DEDICATED MULTI-PAGE PRINT CONTAINER (Active only during window.print) -->
+  <div id="bundlePrintIsolatedRoot" class="hidden"></div>
+  <div id="executivePrintIsolatedRoot" class="hidden"></div>
+
+  <!-- Application Logic -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

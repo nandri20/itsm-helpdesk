@@ -1,0 +1,34 @@
+services:
+  # ============================================================================
+  # Application Service (ITSM Helpdesk Web App)
+  # Database berjalan langsung di OS Ubuntu lokal (100.85.175.55:5432)
+  # ============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: itsm-helpdesk:latest
+    container_name: itsm-app
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      # Port internal Node.js (3002 jika di-proxy Nginx SSL di 3001, atau 3001 langsung)
+      PORT: ${PORT:-3002}
+      DB_HOST: 100.85.175.55
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-123456}
+      DB_NAME: ${DB_NAME:-itsm_helpdesk_db}
+      PUBLIC_URL: ${PUBLIC_URL:-https://203.145.63.194:3001}
+      TZ: Asia/Jakarta
+    volumes:
+      # Penyimpanan file foto aduan & lampiran BAP agar tetap aman
+      - itsm_uploads_data:/app/public/uploads
+
+# ==============================================================================
+# Persistent Volumes (Hanya untuk uploads foto aduan)
+# ==============================================================================
+volumes:
+  itsm_uploads_data:
+    name: itsm_uploads_data

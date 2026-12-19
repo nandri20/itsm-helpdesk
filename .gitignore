@@ -1,0 +1,30 @@
+# Dependensi
+node_modules/
+
+# Rahasia / konfigurasi lokal
+.env
+.env.docker
+.env.*
+
+# Database lokal
+.pgdata/
+data/
+*.db
+*.db-shm
+*.db-wal
+itsm_backup.sql
+
+# File upload pengguna
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Arsip deploy / backup
+*.tar.gz
+
+# Editor & OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Konfigurasi agen lokal
+.agents/

@@ -1,0 +1,470 @@
+/* ITSM & Helpdesk Custom Styles */
+
+/* ========================================================================== */
+/* SCREEN STYLING FOR BUNDLE SHEETS                                          */
+/* ========================================================================== */
+.bundle-sheet-page {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  padding: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.sheet-page-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px dashed #cbd5e1;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.bundle-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .bundle-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .bundle-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bundle-grid-3-dense {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .bundle-grid-3-dense {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .bundle-grid-3-dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bundle-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .bundle-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bundle-grid-1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 360px;
+  margin: 0 auto;
+  gap: 14px;
+}
+
+/* Sticker label general styling */
+.asset-sticker-label {
+  border: 1.5px dashed #94a3b8;
+  border-radius: 10px;
+  padding: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+/* ========================================================================== */
+/* PRINT MEDIA STYLESHEET                                                    */
+/* ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 6mm 8mm 6mm;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* MODE 1: BUNDLE MULTI-PAGE PRINT (BULLETPROOF PAGINATION)      */
+  /* ------------------------------------------------------------- */
+  body.bundle-printing-active {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  /* Hide everything under body EXCEPT our isolated root */
+  body.bundle-printing-active > *:not(#bundlePrintIsolatedRoot) {
+    display: none !important;
+  }
+
+  body.bundle-printing-active #bundlePrintIsolatedRoot {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    visibility: visible !important;
+  }
+
+  /* Each sheet page is a physical A4 page */
+  body.bundle-printing-active .bundle-sheet-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    display: block !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body.bundle-printing-active .bundle-sheet-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  body.bundle-printing-active .sheet-page-banner {
+    display: none !important;
+  }
+
+  /* 3-Column Grid in Print (15 per sheet) */
+  body.bundle-printing-active .bundle-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 3.5mm !important;
+    width: 100% !important;
+  }
+
+  /* 3-Column Dense Grid in Print (18 per sheet) */
+  body.bundle-printing-active .bundle-grid-3-dense {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 2mm !important;
+    width: 100% !important;
+  }
+
+  /* 2-Column Grid in Print (8 or 10 per sheet) */
+  body.bundle-printing-active .bundle-grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 4mm !important;
+    width: 100% !important;
+  }
+
+  /* 1-Column Thermal Roll Grid in Print */
+  body.bundle-printing-active .bundle-grid-1 {
+    display: block !important;
+    width: 100% !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+  }
+
+  body.bundle-printing-active .bundle-grid-1 .asset-sticker-label {
+    margin-bottom: 4mm !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Sticker Card Print Style */
+  .asset-sticker-label {
+    border: 1.5px dashed #334155 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .page-break-avoid {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* MODE 2: SINGLE-PAGE FALLBACK (Single Label & Disposal BAP)    */
+  /* ------------------------------------------------------------- */
+  body:not(.bundle-printing-active):not(.executive-printing-active) body * {
+    visibility: hidden;
+  }
+
+  body:not(.bundle-printing-active):not(.executive-printing-active) #printableLabelArea,
+  body:not(.bundle-printing-active):not(.executive-printing-active) #printableLabelArea *,
+  body:not(.bundle-printing-active):not(.executive-printing-active) #disposalPrintArea,
+  body:not(.bundle-printing-active):not(.executive-printing-active) #disposalPrintArea * {
+    visibility: visible;
+  }
+
+  body:not(.bundle-printing-active):not(.executive-printing-active) #printableLabelArea,
+  body:not(.bundle-printing-active):not(.executive-printing-active) #disposalPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* MODE 3: EXECUTIVE REPORT PRINT                                */
+  /* ------------------------------------------------------------- */
+  body.executive-printing-active {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  body.executive-printing-active > *:not(#executivePrintIsolatedRoot) {
+    display: none !important;
+  }
+
+  body.executive-printing-active #executivePrintIsolatedRoot {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    visibility: visible !important;
+  }
+}
+
+.ticket-step-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 100%;
+  height: 2px;
+  background-color: #e2e8f0;
+  z-index: 0;
+}
+
+/* Pulse animation for active tickets */
+@keyframes softPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+.pulse-badge {
+  animation: softPulse 2s infinite ease-in-out;
+}
+
+/* ============================================================================
+   E-SIGNATURE PAD (Peminjaman Perangkat IT)
+   ============================================================================ */
+.signature-pad {
+  display: block;
+  height: 110px;
+  background-color: #ffffff;
+  border: 2px dashed #c7d2fe;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.signature-pad-dark {
+  background-color: #f8fafc;
+  border-color: #475569;
+}
+
+@media (max-width: 640px) {
+  .signature-pad {
+    height: 96px;
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE TWEAKS (Dashboard tab & layar HP teknisi)
+   ============================================================================ */
+.tab-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+header nav button,
+header nav #userSection,
+header nav #notificationDropdownContainer {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+header .max-w-7xl > div:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Tabel panjang: header tetap terlihat saat discroll */
+.table-scroll {
+  max-height: 65vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f8fafc;
+  box-shadow: inset 0 -1px 0 #e2e8f0;
+}
+
+/* ============================================================================
+   DESIGN TASTE: satu sistem, tepi sama, gerak halus
+   ============================================================================ */
+@keyframes tasteEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+[data-enter] {
+  animation: tasteEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tombol melangkah saat hover, menekan saat klik */
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+button:hover {
+  transform: translateY(-1px);
+}
+button:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Kartu permukaan naik 2px saat disorong */
+#viewReport > div.bg-white,
+#viewDashboard > div.bg-white.rounded-2xl {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+#viewReport > div.bg-white:hover,
+#viewDashboard > div.bg-white.rounded-2xl:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -20px rgba(15, 23, 42, 0.25);
+}
+
+/* ============================================================================
+   DESIGN POLISH: Hero & kartu metrik
+   ============================================================================ */
+.hero-card {
+  background: linear-gradient(120deg, #0369a1 0%, #1e40af 55%, #312e81 100%);
+}
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 8% 95%, rgba(56, 189, 248, 0.28), transparent 45%);
+  pointer-events: none;
+}
+.hero-card button {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.hero-card button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.5);
+}
+
+.metric-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 14px 26px -14px rgba(15, 23, 42, 0.22);
+}
+
+@media (max-width: 767px) {
+  #notifDropdown {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+/* Tombol salin nomor */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s ease;
+}
+.copy-btn:hover {
+  color: #0f172a !important;
+}
+
+.dashboard-tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  /* Header: prioritaskan ikon agar tidak melebar di layar sempit */
+  header .max-w-7xl {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  header nav {
+    gap: 2px;
+  }
+  #navReportBtn,
+  #navTrackBtn,
+  #navDashboardBtn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  /* Modal lebih lega di HP */
+  [id^="modal"] > div:first-child {
+    padding: 16px !important;
+    border-radius: 20px !important;
+    max-height: 94vh !important;
+  }
+  [id^="modal"] > div:first-child h3 {
+    font-size: 15px;
+  }
+
+  /* Toast mengikuti lebar layar */
+  #toastContainer {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    align-items: stretch;
+  }
+  #toastContainer > div {
+    max-width: 100%;
+  }
+}

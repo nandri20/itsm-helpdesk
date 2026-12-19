@@ -1,0 +1,10 @@
+# Override tambahan untuk lingkungan Docker VM Ubuntu.
+# File ini TIDAK mengubah docker-compose.yml atau .env yang sudah ada.
+# Docker Compose otomatis menggabungkan file ini saat `docker compose up`.
+services:
+  app:
+    environment:
+      # PostgreSQL berjalan di host Ubuntu; dengan network_mode: host,
+      # 127.0.0.1 langsung mengarah ke database host tersebut.
+      DB_HOST: 127.0.0.1
+      PORT: 3002
